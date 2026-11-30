@@ -11,10 +11,18 @@ COPY . .
 
 RUN npm run build
 
-# Stage 2: Serve application using Nginx
+# Stage 2: Serve application using non-root Nginx
 FROM nginxinc/nginx-unprivileged:alpine
 
+# Temporarily switch to root for security updates
+USER root
+
+RUN apk upgrade --no-cache
+
 COPY --from=build /app/dist /usr/share/nginx/html
+
+# Run application as non-root user
+USER 101
 
 EXPOSE 8080
 
