@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"285-Pj6pNRi6O8C7OnbDaC4iomgaH4c"
+Date: Sun, 29 Nov 2026 14:28:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
