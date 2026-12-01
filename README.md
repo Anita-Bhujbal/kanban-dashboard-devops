@@ -1,73 +1,134 @@
-# React + TypeScript + Vite
+# Kanban Dashboard — CI/CD with Jenkins and Docker on AWS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
 
-Currently, two official plugins are available:
+This project demonstrates an end-to-end CI/CD pipeline for deploying a React and TypeScript Kanban Task Manager using Jenkins, Docker, Docker Hub, and AWS EC2.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The pipeline automatically checks out the source code, installs dependencies, runs linting and production build, builds a Docker image, scans the image using Trivy, pushes it to Docker Hub, and deploys the container on EC2.
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- TypeScript
+- Vite
+- Node.js and npm
+- Docker
+- Nginx
+- Jenkins
+- AWS EC2
+- Docker Hub
+- Trivy
 
-## Expanding the ESLint configuration
+## Architecture
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Developer pushes code to GitHub.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Jenkins on AWS EC2 executes the pipeline:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. Checkout source code from GitHub.
+2. Install dependencies using `npm ci`.
+3. Run ESLint.
+4. Build the production application.
+5. Build the Docker image.
+6. Scan the image using Trivy.
+7. Push the versioned image to Docker Hub.
+8. Deploy the container on EC2.
+9. Verify application health.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The application is served by an unprivileged Nginx container.
+
+## Docker Image
+
+Docker Hub repository:
+
+https://hub.docker.com/r/anitabhujbal/kanban-dashboard
+
+Successful pipeline image:
+
+`anitabhujbal/kanban-dashboard:2-3ef0188`
+
+The image tag contains the Jenkins build number and short Git commit SHA.
+
+## Jenkins Pipeline
+
+Jenkins Pipeline stages:
+
+- Checkout Source
+- Install Dependencies
+- Lint
+- Build Application
+- Build Docker Image
+- Security Scan - Trivy
+- Push to Docker Hub
+- Deploy to EC2
+- Health Check
+
+Jenkins credentials are stored in the Jenkins Credentials store and are not hardcoded in the Jenkinsfile.
+
+## Security
+
+- Docker image uses an unprivileged Nginx runtime.
+- Trivy scans the Docker image for HIGH and CRITICAL vulnerabilities.
+- The successful pipeline scan reported zero HIGH and CRITICAL vulnerabilities in the scanned image.
+- Docker Hub credentials are managed through Jenkins credentials.
+- Jenkins access is restricted through the EC2 Security Group.
+
+## Application Data
+
+The application stores Kanban tasks in browser `localStorage` using the key `kanbanTasksV1`.
+
+It is a frontend application and does not use a backend database.
+
+## Run Locally
+
+Install dependencies:
+
+```bash
+npm ci
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Run lint:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run lint
 ```
+
+Build the application:
+
+```bash
+npm run build
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## Docker Deployment
+
+Build the Docker image:
+
+```bash
+docker build -t kanban-dashboard:latest .
+```
+
+Run the container:
+
+```bash
+docker run -d \
+  --name kanban-dashboard \
+  -p 8081:8080 \
+  kanban-dashboard:latest
+```
+
+Open:
+
+`http://localhost:8081`
+
+## Verification
+
+The Jenkins pipeline completed successfully for Build #2.
+
+The application container was deployed and passed its Docker health check and HTTP verification.
+
