@@ -135,8 +135,6 @@ pipeline {
                             -p ${APP_PORT}:8080 \
                             --restart unless-stopped \
                             ${DOCKER_IMAGE}:${IMAGE_TAG}
-                        echo "TEST: Simulating deployment failure"
-                        exit 1
                     '''
                 }
             }
