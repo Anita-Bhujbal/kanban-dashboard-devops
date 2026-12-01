@@ -132,6 +132,8 @@ pipeline {
 
                         docker run -d \
                             --name ${APP_CONTAINER} \
+                            --memory=256m \
+                            --cpus=0.50 \
                             -p ${APP_PORT}:8080 \
                             --restart unless-stopped \
                             ${DOCKER_IMAGE}:${IMAGE_TAG}
@@ -202,6 +204,8 @@ pipeline {
 
                             docker run -d \
                                 --name ${APP_CONTAINER} \
+                                --memory=256m \
+                                --cpus=0.50 \
                                 -p ${APP_PORT}:8080 \
                                 --restart unless-stopped \
                                 ${PREVIOUS_IMAGE}
