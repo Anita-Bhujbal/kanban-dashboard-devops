@@ -131,4 +131,5 @@ Open:
 The Jenkins pipeline completed successfully for Build #2.
 
 The application container was deployed and passed its Docker health check and HTTP verification.
+GitHub webhook integration: configured for automatic push-triggered Jenkins builds.
 
